@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural Arena — AI Adaptive Strategy Game</title>
+  <meta name="description" content="Neural Arena: A tactical tower-defense game featuring AI-driven enemies that learn, adapt, and evolve their strategy against you every wave." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ========== SPLASH SCREEN ========== -->
+<div id="splash" class="screen active">
+  <div class="splash-bg"></div>
+  <div class="neural-net-bg" id="neuralNetBg"></div>
+  <div class="splash-content">
+    <div class="logo-area">
+      <div class="logo-glow"></div>
+      <h1 class="logo-title">NEURAL<br/><span>ARENA</span></h1>
+      <p class="logo-sub">AI-Driven Adaptive Strategy</p>
+    </div>
+    <div class="splash-badges">
+      <div class="badge"><span>🧠</span> Q-Learning AI</div>
+      <div class="badge"><span>🧬</span> Genetic Evolution</div>
+      <div class="badge"><span>🔮</span> A* Pathfinding</div>
+    </div>
+    <p class="splash-desc">
+      Command your towers. Face enemies that <strong>learn your patterns</strong>, 
+      <strong>adapt their paths</strong>, and <strong>evolve every wave</strong>. 
+      No two battles are the same.
+    </p>
+    <button class="btn-primary" id="btnStart">ENTER THE ARENA</button>
+    <button class="btn-ghost" id="btnHowTo">HOW TO PLAY</button>
+  </div>
+</div>
+
+<!-- ========== HOW TO PLAY ========== -->
+<div id="howTo" class="screen">
+  <div class="modal-box">
+    <h2 class="modal-title">HOW TO PLAY</h2>
+    <div class="htp-grid">
+      <div class="htp-card">
+        <div class="htp-icon">🏗️</div>
+        <h3>BUILD TOWERS</h3>
+        <p>Select a tower type from the bottom panel and click on any green tile to place it. Each tower has unique stats.</p>
+      </div>
+      <div class="htp-card">
+        <div class="htp-icon">🧠</div>
+        <h3>AI ADAPTS</h3>
+        <p>Enemies use Q-Learning to prioritize targets and A* pathfinding to navigate around your towers each wave.</p>
+      </div>
+      <div class="htp-card">
+        <div class="htp-icon">🧬</div>
+        <h3>GENETIC WAVES</h3>
+        <p>Every 3 waves enemies "evolve" — stronger variants with mutated attributes replace survivors.</p>
+      </div>
+      <div class="htp-card">
+        <div class="htp-icon">💎</div>
+        <h3>EARN & UPGRADE</h3>
+        <p>Kill enemies to earn Credits. Upgrade towers or unlock special abilities between waves.</p>
+      </div>
+    </div>
+    <div class="tower-guide">
+      <h3>TOWER TYPES</h3>
+      <div class="tg-list">
+        <div class="tg-item"><span class="tg-dot" style="background:#00f5ff"></span><strong>Pulse</strong> — Fast, low dmg, cheap</div>
+        <div class="tg-item"><span class="tg-dot" style="background:#ff6b35"></span><strong>Inferno</strong> — Slows + burns AoE</div>
+        <div class="tg-item"><span class="tg-dot" style="background:#a855f7"></span><strong>Vortex</strong> — Pulls enemies inward</div>
+        <div class="tg-item"><span class="tg-dot" style="background:#22c55e"></span><strong>Tesla</strong> — Chain lightning hits 3</div>
+        <div class="tg-item"><span class="tg-dot" style="background:#f59e0b"></span><strong>Sniper</strong> — Extreme range, high dmg</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnBack">BACK TO MENU</button>
+  </div>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div id="gameScreen" class="screen">
+  <div class="game-layout">
+
+    <!-- TOP HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-item">
+          <span class="hud-icon">❤️</span>
+          <div>
+            <div class="hud-label">LIVES</div>
+            <div class="hud-value" id="livesVal">20</div>
+          </div>
+        </div>
+        <div class="hud-item">
+          <span class="hud-icon">💎</span>
+          <div>
+            <div class="hud-label">CREDITS</div>
+            <div class="hud-value" id="creditsVal">150</div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="wave-display">
+          <div class="hud-label">WAVE</div>
+          <div class="wave-num" id="waveNum">1</div>
+        </div>
+        <div class="ai-meter">
+          <div class="hud-label">AI ADAPTATION</div>
+          <div class="ai-bar-wrap"><div class="ai-bar" id="aiBar"></div></div>
+          <div class="ai-level-text" id="aiLevelText">LEARNING...</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-item">
+          <span class="hud-icon">💀</span>
+          <div>
+            <div class="hud-label">KILLS</div>
+            <div class="hud-value" id="killsVal">0</div>
+          </div>
+        </div>
+        <div class="hud-item">
+          <span class="hud-icon">⚡</span>
+          <div>
+            <div class="hud-label">SCORE</div>
+            <div class="hud-value" id="scoreVal">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CANVAS AREA -->
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="floatMsg" class="float-msg"></div>
+    </div>
+
+    <!-- BOTTOM PANEL -->
+    <div class="bottom-panel">
+      <div class="tower-select" id="towerSelect">
+        <!-- towers injected by JS -->
+      </div>
+      <div class="action-btns">
+        <button class="action-btn" id="btnSell" title="Select tower then sell">🗑 SELL</button>
+        <button class="action-btn upgrade-btn" id="btnUpgrade" title="Select tower then upgrade">⬆ UPGRADE</button>
+        <button class="action-btn wave-btn" id="btnWave">▶ SEND WAVE</button>
+      </div>
+      <div class="selected-info" id="selectedInfo">
+        <div class="si-placeholder">Click a tower tile to select or place</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== GAME OVER ========== -->
+<div id="gameOver" class="screen">
+  <div class="modal-box go-box">
+    <div class="go-icon" id="goIcon">💀</div>
+    <h2 class="modal-title" id="goTitle">ARENA DEFEATED</h2>
+    <p class="go-sub" id="goSub">The AI has overwhelmed your defenses.</p>
+    <div class="go-stats">
+      <div class="go-stat"><label>WAVES SURVIVED</label><span id="goWaves">-</span></div>
+      <div class="go-stat"><label>KILLS</label><span id="goKills">-</span></div>
+      <div class="go-stat"><label>FINAL SCORE</label><span id="goScore">-</span></div>
+      <div class="go-stat"><label>AI ADAPTATION</label><span id="goAi">-</span></div>
+    </div>
+    <button class="btn-primary" id="btnRestart">PLAY AGAIN</button>
+    <button class="btn-ghost" id="btnMenu">MAIN MENU</button>
+  </div>
+</div>
+
+<!-- AI BRAIN OVERLAY -->
+<div id="aiBrainOverlay" class="ai-brain-overlay hidden">
+  <div class="ai-brain-inner">
+    <div class="brain-title">🧠 AI ADAPTED</div>
+    <div class="brain-msg" id="brainMsg"></div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
